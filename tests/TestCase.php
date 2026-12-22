@@ -2,48 +2,80 @@
 
 namespace KgBot\TikFinityWebhooks\Tests;
 
-use Illuminate\Database\Schema\Blueprint;
+use KgBot\TikFinityWebhooks\DTO\WebhookData;
+use KgBot\TikFinityWebhooks\TikFinityWebhooksServiceProvider;
 use Orchestra\Testbench\TestCase as Orchestra;
-use Psr\Container\ContainerExceptionInterface;
-use Psr\Container\NotFoundExceptionInterface;
+use ReflectionProperty;
 
 abstract class TestCase extends Orchestra
 {
-    /**
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    protected function setUp(): void
+    protected function tearDown(): void
     {
-        parent::setUp();
+        (new ReflectionProperty(WebhookData::class, 'createTikTokProfileUsing'))->setValue(null, null);
 
-        $this->setUpDatabase();
+        parent::tearDown();
     }
 
-    protected function getEnvironmentSetUp($app): void
+    protected function getPackageProviders($app): array
     {
+        return [TikFinityWebhooksServiceProvider::class];
+    }
+
+    protected function defineEnvironment($app): void
+    {
+        $app['config']->set('app.key', 'base64:' . base64_encode(str_repeat('k', 32)));
         $app['config']->set('database.default', 'sqlite');
         $app['config']->set('database.connections.sqlite', [
             'driver' => 'sqlite',
             'database' => ':memory:',
             'prefix' => '',
         ]);
+
+        // The package does not merge its config, so this stands in for an app that published it.
+        $app['config']->set('tikfinity-webhooks', require __DIR__ . '/../config/tikfinity-webhooks.php');
+        $app['config']->set('tikfinity-webhooks.token', 'test-token');
     }
 
-    /**
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    protected function setUpDatabase(): void
+    protected function defineDatabaseMigrations(): void
     {
-        $this->app->get('db')
-            ->connection()
-            ->getSchemaBuilder()
-            ->create('tikfinity_webhooks', function (Blueprint $table) {
-                $table->increments('id');
-                $table->string('state')->nullable();
-                $table->string('message')->nullable();
-                $table->timestamps();
-            });
+        $this->loadMigrationsFrom(__DIR__ . '/../database/migrations');
+    }
+
+    public static function giftPayload(array $overrides = []): array
+    {
+        return array_merge([
+            'value1' => 'user123',
+            'value2' => null,
+            'value3' => '5655',
+            'content' => 'TikTok Gift Webhook',
+            'avatar_url' => 'https://example.test/avatar.webp',
+            'userId' => '6915820862987355973',
+            'username' => 'user123',
+            'nickname' => 'User 123',
+            'commandParams' => null,
+            'giftId' => '5655',
+            'giftName' => 'Rose',
+            'coins' => '22',
+            'repeatCount' => '22',
+            'triggerTypeId' => '3',
+            'tikfinityUserId' => '1229879',
+            'tikfinityUsername' => 'streamer',
+            'token' => 'test-token',
+        ], $overrides);
+    }
+
+    public static function commentPayload(array $overrides = []): array
+    {
+        return array_merge(self::giftPayload(), [
+            'value2' => 'Hello World',
+            'value3' => null,
+            'content' => 'Hello World',
+            'commandParams' => 'Hello World',
+            'giftId' => null,
+            'giftName' => null,
+            'coins' => null,
+            'repeatCount' => null,
+            'triggerTypeId' => '2',
+        ], $overrides);
     }
 }
