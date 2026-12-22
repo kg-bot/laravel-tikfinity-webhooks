@@ -11,7 +11,6 @@ return [
         'prefix' => 'tikfinity-webhooks',
         'name' => 'tikfinity-webhooks.',
         'middlewares' => [
-            'web',
             \KgBot\TikFinityWebhooks\Http\Middleware\VerifyTikTokWebhookMiddleware::class
         ],
     ],
@@ -24,10 +23,14 @@ return [
             \KgBot\TikFinityWebhooks\Pipes\VerifyGiftWebhook::class,
             \KgBot\TikFinityWebhooks\Pipes\SkipIfProfileIsBanned::class,
         ],
+        'like' => [],
+        'follow' => [],
+        'share' => [],
     ],
 
     /**
-     * Token to verify that the request is coming from Authorized TikFinity webhook
+     * Token to verify that the request is coming from Authorized TikFinity webhook.
+     * Without one, every request is refused outside the local environment.
      */
-    'token' => env('TIKTOK_WEBHOOK_TOKEN', 'AkxWIIcl3525hFImBWy0EgAzcg5joGY22BJ9YLYDiOaOoyhjp5mxTG5w9uGFvjEHL0uZXDvDLXDOk0vrPYS7wi5E7WJAK9XwhX81EP'),
+    'token' => env('TIKTOK_WEBHOOK_TOKEN'),
 ];

@@ -24,15 +24,19 @@ class VerifyTikTokWebhookMiddleware
          *
          * All TikFinity webhook requests will have token as a query parameter
          */
-        if (
-            !app()->environment('local') &&
-            $request->input('token') !== config('tikfinity-webhooks.token')
-        ) {
-
+        if (!app()->environment('local') && !$this->hasValidToken($request)) {
             throw new UnauthorizedException;
         }
 
-
         return $next($request);
+    }
+
+    private function hasValidToken(Request $request): bool
+    {
+        $expected = config('tikfinity-webhooks.token');
+        $given = $request->input('token');
+
+        return is_string($expected) && $expected !== ''
+            && is_string($given) && hash_equals($expected, $given);
     }
 }

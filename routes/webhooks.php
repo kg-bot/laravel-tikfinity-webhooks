@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use KgBot\TikFinityWebhooks\Http\Controllers\CommentController;
+use KgBot\TikFinityWebhooks\Http\Controllers\EventController;
 use KgBot\TikFinityWebhooks\Http\Controllers\GiftController;
 
 Route::middleware(config('tikfinity-webhooks.routes.middlewares', []))
@@ -13,4 +14,10 @@ Route::middleware(config('tikfinity-webhooks.routes.middlewares', []))
 
         Route::any('/gift', GiftController::class)
             ->name('gift');
+
+        foreach (['like', 'follow', 'share'] as $event) {
+            Route::any("/$event", EventController::class)
+                ->defaults('event', $event)
+                ->name($event);
+        }
     });
