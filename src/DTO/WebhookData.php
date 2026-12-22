@@ -24,7 +24,7 @@ use KgBot\TikFinityWebhooks\Contracts\TikTokProfileContract;
  * "triggerTypeId": "2",
  * "tikfinityUserId": "1229879",
  * "tikfinityUsername": "user123",
- * "token": "AkxWIIcl3525hFImBWy0EgAzcg5joGY22BJ9YLYDiOaOYhIla5mxTG5w9uGFvjEHL0uZXDvDLXDOk0vrPYS7wi5E7WJAK9XwhX81EP"
+ * "token": "your-webhook-token"
  * }
  *
  * and
@@ -46,7 +46,7 @@ use KgBot\TikFinityWebhooks\Contracts\TikTokProfileContract;
  * "triggerTypeId": "3",
  * "tikfinityUserId": "1229909",
  * "tikfinityUsername": "user123",
- * "token": "AkxWIIcl3525hFImBWy0EgAzcg5joGY22BJ9YLYDiOaOYhIla5mxTG5w9uGFvjEHL0uZXDvDLXDOk0vrPYS7wi5E7WJAK9XwhX81EP"
+ * "token": "your-webhook-token"
  * }
  */
 class WebhookData
@@ -79,7 +79,7 @@ class WebhookData
 
     public function avatarUrl(): ?string
     {
-        return $this->request->input('avatarUrl');
+        return $this->request->input('avatar_url') ?? $this->request->input('avatarUrl');
     }
 
     public function event(): ?string
@@ -94,7 +94,7 @@ class WebhookData
 
     public function giftId(): ?int
     {
-        return $this->request->input('giftId');
+        return $this->nullableInt('giftId');
     }
 
     public function giftName(): ?string
@@ -104,7 +104,7 @@ class WebhookData
 
     public function repeatCount(): ?int
     {
-        return $this->request->input('repeatCount');
+        return $this->nullableInt('repeatCount');
     }
 
     public static function createProfileUsing(Closure $closure): void
@@ -139,6 +139,14 @@ class WebhookData
     public function request(): Request
     {
         return $this->request;
+    }
+
+    /** TikFinity sends numbers as strings. */
+    private function nullableInt(string $key): ?int
+    {
+        $value = $this->request->input($key);
+
+        return is_numeric($value) ? (int) $value : null;
     }
 
     public function __get(string $key): mixed

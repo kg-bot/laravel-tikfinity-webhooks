@@ -3,13 +3,13 @@
     "description": "A Laravel package for TikFinity (TikTok LIVE) webhooks",
     "require": {
         "php": "^8.1",
-        "illuminate/collections": "^12.14",
-        "illuminate/http": "^12.14",
-        "illuminate/database": "^12.14"
+        "illuminate/collections": "^12.14 || ^13.0",
+        "illuminate/http": "^12.14 || ^13.0",
+        "illuminate/database": "^12.14 || ^13.0"
     },
     "require-dev": {
-        "orchestra/testbench": "^10.3",
-        "pestphp/pest": "^3.8"
+        "orchestra/testbench": "^10.3 || ^11.0",
+        "pestphp/pest": "^3.8 || ^4.0"
     },
     "keywords": [
         "laravel",

@@ -22,10 +22,28 @@ composer require kg-bot/laravel-tikfinity-webhooks
 After installing the package, you need to publish the configuration file:
 
 ```bash
-php artisan vendor:publish --tag="tikfinity-webhooks-config
+php artisan vendor:publish --tag="tikfinity-webhooks-config"
 ```
 
-This will create a `tikfinity-webhooks.php` file in your `config` directory. You can customize the configuration as needed.
+This will create a `tikfinity-webhooks.php` file in your `config` directory. You can customize the configuration as needed. **Publishing it is required:** without it the routes check no token and run no pipes.
+
+Then choose a secret token. Any long random string works, for example the output of:
+
+```bash
+php -r "echo bin2hex(random_bytes(32)), PHP_EOL;"
+```
+
+Set it in your `.env` file. Without it, every request is refused outside the local environment:
+
+```dotenv
+TIKTOK_WEBHOOK_TOKEN=your-webhook-token
+```
+
+Add the same token to every webhook URL you enter in TikFinity:
+
+```
+https://your-app.example/tikfinity-webhooks/gift?token=your-webhook-token
+```
 
 ## Migrations
 You can publish the migrations using the following command:
@@ -35,7 +53,17 @@ php artisan vendor:publish --tag="tikfinity-webhooks-migrations"
 ```
 
 ## Routes
-The package provides a set of routes for handling TikTok webhooks. You can find the routes in the `routes/web.php` file. You can customize the routes as needed.
+The package provides a set of routes for handling TikTok webhooks. Point a TikFinity webhook action at the one that matches its trigger:
+
+| Event | Path | Config key for pipes |
+|---|---|---|
+| Gift | `/tikfinity-webhooks/gift` | `pipes.gift` |
+| Comment | `/tikfinity-webhooks/comment` | `pipes.comment` |
+| Like | `/tikfinity-webhooks/like` | `pipes.like` |
+| Follow | `/tikfinity-webhooks/follow` | `pipes.follow` |
+| Share | `/tikfinity-webhooks/share` | `pipes.share` |
+
+You can change the prefix, name and middleware in the config file.
 
 ## Usage
 You can use the webhooks in your application to handle TikTok LIVE Gift and LIVE comment events.
@@ -86,6 +114,15 @@ return [
         ],
     ],
 ];
+```
+
+### Send events to the browser
+`LiveEvent` gives you typed values without the webhook token, so it is safe to broadcast from a pipe:
+
+```php
+$event = LiveEvent::fromWebhook(LiveEventType::Gift, $webhookData);
+
+Broadcast::on('live')->as('event')->with($event->toArray())->sendNow();
 ```
 
 ## Testing
