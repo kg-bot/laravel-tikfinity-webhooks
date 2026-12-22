@@ -27,10 +27,22 @@ php artisan vendor:publish --tag="tikfinity-webhooks-config"
 
 This will create a `tikfinity-webhooks.php` file in your `config` directory. You can customize the configuration as needed. **Publishing it is required:** without it the routes check no token and run no pipes.
 
-Then set the webhook token from TikFinity in your `.env` file. Without it, every request is refused outside the local environment:
+Then choose a secret token. Any long random string works, for example the output of:
+
+```bash
+php -r "echo bin2hex(random_bytes(32)), PHP_EOL;"
+```
+
+Set it in your `.env` file. Without it, every request is refused outside the local environment:
 
 ```dotenv
 TIKTOK_WEBHOOK_TOKEN=your-webhook-token
+```
+
+Add the same token to every webhook URL you enter in TikFinity:
+
+```
+https://your-app.example/tikfinity-webhooks/gift?token=your-webhook-token
 ```
 
 ## Migrations
