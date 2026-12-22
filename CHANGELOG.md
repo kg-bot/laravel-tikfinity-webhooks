@@ -15,5 +15,5 @@ Existing class names, method signatures, config keys, routes and responses are u
 
 ### Security
 - The config file no longer contains a default webhook token. **If you relied on it, treat it as leaked:** create a new token in TikFinity and set `TIKTOK_WEBHOOK_TOKEN`. If you already published the config file, also remove the default from your copy.
-- Requests are refused when no token is configured. Before, a request without a token passed.
+- The token check refuses every request when no token is configured. Before, a request without a token passed. As before, the check is skipped in the `local` environment, so never run a public site with `APP_ENV=local`.
 - A newly published config no longer uses the `web` middleware, whose CSRF check refuses webhooks sent by POST. A config you already published is not affected.

@@ -6,6 +6,7 @@ use KgBot\TikFinityWebhooks\Contracts\PipeContract;
 use KgBot\TikFinityWebhooks\DTO\LiveEvent;
 use KgBot\TikFinityWebhooks\DTO\WebhookData;
 use KgBot\TikFinityWebhooks\Enums\LiveEventType;
+use KgBot\TikFinityWebhooks\Http\Middleware\VerifyTikTokWebhookMiddleware;
 use KgBot\TikFinityWebhooks\Tests\TestCase;
 
 it('reads gift numbers and the avatar from a real payload', function () {
@@ -55,8 +56,11 @@ it('refuses every request when no token is configured', function (?string $confi
     $this->withoutExceptionHandling()->get("/tikfinity-webhooks/like$query");
 })->with([[null, ''], ['', '?token=']])->throws(UnauthorizedException::class);
 
-it('ships without a default token', function () {
-    expect((require __DIR__ . '/../../config/tikfinity-webhooks.php')['token'])->toBeNull();
+it('ships without a default token or the web middleware', function () {
+    $config = require __DIR__ . '/../../config/tikfinity-webhooks.php';
+
+    expect($config['token'])->toBeNull()
+        ->and($config['routes']['middlewares'])->toBe([VerifyTikTokWebhookMiddleware::class]);
 });
 
 it('turns a gift into a typed event without the token', function () {
